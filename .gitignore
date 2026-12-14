@@ -1,0 +1,51 @@
+# Simulation build & waveform outputs
+build/
+**/build/
+*.vvp
+*.vcd
+*.lxt
+*.lxt2
+*.fst
+*.ghw
+*.out
+
+# Generated test vectors / simulation dumps
+sim/*.hex
+sim/*.bin
+sim/sim_out.txt
+sim/stim.txt
+sim/golden.txt
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+
+# Vivado & EDA temporary files
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.srcs/
+.Xil/
+vivado*.log
+vivado*.jou
+vivado*.str
+*.backup.log
+*.backup.jou
+*.dcp
+*.bit
+*.ltx
+webtalk*
+usage_statistics_webtalk.*
+*.log
+*.jou
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
