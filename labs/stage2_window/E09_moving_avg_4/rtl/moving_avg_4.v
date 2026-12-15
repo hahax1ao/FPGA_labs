@@ -15,6 +15,21 @@ module moving_avg_4 (
     output reg  [7:0] data_out
 );
 
-    // TODO: 请先分析存储与加法位宽需求、绘制硬件框图并逐周期推演，再在此独立编写核心 RTL
+    reg [7:0] buffer [0:2];  
+    wire [9:0] sum;  // 10-bit wire to hold the sum of 4 samples
+    assign sum = buffer[0] + buffer[1] + buffer[2] + data_in;  // Sum of the current and previous 3 samples
+    always @(posedge clk or negedge rst_n) begin
+        if(!rst_n)begin
+            buffer[0] <= 8'd0;
+            buffer[1] <= 8'd0;
+            buffer[2] <= 8'd0;
+            data_out   <= 8'd0;
+        end else begin
+            buffer[2] <= buffer[1];
+            buffer[1] <= buffer[0];
+            buffer[0] <= data_in;
+            data_out <= sum  >>2;  
+        end
+    end
 
 endmodule
