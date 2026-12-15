@@ -12,7 +12,16 @@ module signed_abs (
     output reg         [7:0] data_out
 );
 
-    // TODO: Implement 8-bit signed to 8-bit unsigned absolute value
-    //       with synchronous/asynchronous active-low reset.
+    always @(posedge clk or negedge rst_n) begin
+        if(!rst_n)begin
+            data_out <= 8'd0;
+        end else begin
+             if(data_in[7] == 1'b0) begin
+                 data_out <= $unsigned(data_in);
+             end else begin
+                 data_out <= ~$unsigned(data_in) + 8'd1;
+             end
+        end
+    end
 
 endmodule
