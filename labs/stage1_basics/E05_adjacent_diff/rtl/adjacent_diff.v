@@ -15,5 +15,16 @@ module adjacent_diff (
 );
 
     // TODO: 请先完成硬件框图与逐周期推演，再在此独立编写核心 RTL 逻辑
+    reg [7:0] prev_data;  // 用于存储前一个时钟周期的输入数据
+
+    always @(posedge clk or negedge rst_n) begin
+        if(!rst_n) begin
+            data_out <= 9'sd0;
+            prev_data <= 8'd0;
+        end else begin
+            data_out <= $signed({1'b0, data_in}) - $signed({1'b0, prev_data});
+            prev_data <= data_in;
+        end
+    end
 
 endmodule
