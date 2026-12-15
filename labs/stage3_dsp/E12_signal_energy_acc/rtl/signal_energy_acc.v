@@ -11,8 +11,15 @@ module signal_energy_acc (
     input  wire signed [7:0] data_in,
     output reg        [31:0] data_out
 );
-
-    // TODO: Compute signed square of data_in and accumulate into data_out
-    //       on each rising clock edge (reset to 0 when rst_n == 0).
+    wire signed [15:0] data_in_2;
+    assign data_in_2 = $signed(data_in) * $signed(data_in);
+    always @(posedge clk or negedge rst_n) begin
+        if(!rst_n) begin
+            data_out <= 32'd0;
+        end else begin
+            data_out <= data_out + {16'd0,  $unsigned(data_in_2)};
+        end
+    end
+    
 
 endmodule
