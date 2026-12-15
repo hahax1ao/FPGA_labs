@@ -32,7 +32,7 @@ module moving_avg_16_inc (
                 buffer[i] <= buffer[i-1];
             end
             buffer[0] <= data_in;
-            sum <= next_sum;
+            sum <= next_sum[11:0];
             data_out <= next_sum[11:4];  
         end
     end
