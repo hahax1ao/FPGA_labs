@@ -14,7 +14,6 @@ module adjacent_diff (
     output reg signed [8:0]  data_out
 );
 
-    // TODO: 请先完成硬件框图与逐周期推演，再在此独立编写核心 RTL 逻辑
     reg [7:0] prev_data;  // 用于存储前一个时钟周期的输入数据
 
     always @(posedge clk or negedge rst_n) begin
