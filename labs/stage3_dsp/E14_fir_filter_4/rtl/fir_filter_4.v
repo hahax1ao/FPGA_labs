@@ -23,9 +23,9 @@ module fir_filter_4 #(
     always @(posedge clk or negedge rst_n) begin
         if(!rst_n)begin
             for(i = 0; i < 3; i = i + 1) begin
-                buffer[i] <= 8'd0;
+                buffer[i] <= 8'sd0;
             end
-            data_out   <= 18'd0;
+            data_out   <= 18'sd0;
         end else begin
             for(i = 2; i > 0; i = i - 1) begin
                 buffer[i] <= buffer[i-1];
