@@ -17,7 +17,22 @@ module fir_filter_4 #(
     output reg  signed [17:0] data_out
 );
 
-    // TODO: Implement 4-tap direct-form signed FIR filter:
-    //       y[n] = H0*x[n] + H1*x[n-1] + H2*x[n-2] + H3*x[n-3]
+    reg signed [7:0] buffer [0:2];
+    integer i;
+    wire signed [17:0] next_data_out = (H0 * $signed(data_in) + H1 * $signed(buffer[0])) + (H2 * $signed(buffer[1]) + H3 * $signed(buffer[2]));
+    always @(posedge clk or negedge rst_n) begin
+        if(!rst_n)begin
+            for(i = 0; i < 3; i = i + 1) begin
+                buffer[i] <= 8'd0;
+            end
+            data_out   <= 18'd0;
+        end else begin
+            for(i = 2; i > 0; i = i - 1) begin
+                buffer[i] <= buffer[i-1];
+            end
+            buffer[0] <= data_in;
+            data_out <= next_data_out;
+        end
+    end
 
 endmodule
