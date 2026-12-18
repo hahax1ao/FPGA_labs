@@ -13,8 +13,47 @@ module threshold_detect (
     output reg        alarm_out
 );
 
-    // TODO: Implement 2-state debounce/hysteresis threshold alarm FSM:
-    //       - Assert alarm_out after 4 consecutive cycles of (data_in >= threshold)
-    //       - Hold alarm_out until 2 consecutive cycles of (data_in < threshold)
+    localparam NORMAL = 1'b0;
+    localparam ALARM  = 1'b1;
+
+    reg state;
+    reg [1:0] cnt;
+
+    always @(posedge clk or negedge rst_n) begin
+        if(!rst_n)begin
+            state <= NORMAL;
+            cnt <= 2'd0;
+            alarm_out <= 1'b0;
+        end else begin
+            case(state)
+                NORMAL: begin
+                    if(data_in >= threshold) begin
+                        if(cnt == 2'd3) begin
+                            state <= ALARM;
+                            alarm_out <= 1'b1;
+                            cnt <= 2'd0;
+                        end else begin 
+                            cnt <= cnt + 2'd1;
+                        end
+                    end else begin
+                        cnt <= 2'd0;
+                    end
+                end
+                ALARM: begin
+                    if(data_in < threshold) begin
+                        if(cnt == 2'd1) begin
+                            state <= NORMAL;
+                            alarm_out <= 1'b0;
+                            cnt <= 2'd0;
+                        end else begin
+                            cnt <= cnt + 2'd1;
+                        end
+                    end else begin
+                        cnt <= 2'd0;
+                    end
+                end
+            endcase
+        end
+    end
 
 endmodule
