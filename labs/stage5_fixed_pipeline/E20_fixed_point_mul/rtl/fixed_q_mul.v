@@ -18,12 +18,21 @@ module fixed_q_mul #(
     output reg  signed [32:0] y_out
 );
 
-    // TODO: 1. 推导对齐移位量 SHIFT = FX + FW - FB
-
-    // TODO: 2. 计算全精度有符号乘积 (Q6.9 * Q3.12 -> Q10.21, 32-bit signed)
-
-    // TODO: 3. 计算 (b_in + K_OFFSET) 并进行足够位宽的符号扩展与左移对齐
-
-    // TODO: 4. 计算全精度仿射和 (Q11.21, 33-bit signed) 并在 posedge clk 同步寄存输出
+    
+    localparam integer SHIFT = FX + FW - FB;
+    
+    wire signed [31:0] mul = x_in * w_in;
+    
+    wire signed [32:0] b_ext = $signed({{13{b_in[19]}},b_in}) + $signed({K_OFFSET[31],K_OFFSET});
+    
+    always @(posedge clk or negedge rst_n) begin
+        if(!rst_n) begin
+            prod_out <= 32'sd0;
+            y_out    <= 33'sd0;
+        end else begin
+            prod_out <= mul;
+            y_out    <= $signed({mul[31], mul}) + (b_ext <<< SHIFT);
+        end
+    end
 
 endmodule
