@@ -116,7 +116,11 @@ def parse_reports(out_dir: Path, top_name: str, period_ns: float, latency: int, 
     # Parse DSP Final Report for MREG/PREG absorption
     dsp_mreg = 0
     dsp_preg = 0
-    dsp_block = re.search(r"DSP Final Report.*?\n\+-+\+.*?\n\|.*?\n\+-+\+\n(.*?)\n\+-+\+", log_text, re.S)
+    dsp_block = re.search(
+        r"DSP Final Report.*?\n\+[+-]+\+\s*\n\|.*?\n\+[+-]+\+\s*\n(.*?)\n\+[+-]+\+",
+        log_text,
+        re.S,
+    )
     if dsp_block:
         for line in dsp_block.group(1).splitlines():
             cols = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -242,9 +246,9 @@ def run_one(mode: str, period_ns: float, vivado_bin: str) -> dict:
     if proc.returncode != 0:
         print(f"{RED}{BOLD}[ERROR]{RESET} Vivado synthesis failed for {top_name} (exit code {proc.returncode}).")
         print(f"See full log: {log_file}")
-        for line in proc.stdout.splitlines():
-            if "ERROR:" in line:
-                print(f"  {RED}{line}{RESET}")
+        for line in (proc.stdout + "\n" + proc.stderr).splitlines():
+            if line.lstrip().startswith("ERROR:"):
+                print(f"  {RED}{line.strip()}{RESET}")
         sys.exit(1)
 
     info = parse_reports(out_dir, top_name, period_ns, latency, elapsed)
